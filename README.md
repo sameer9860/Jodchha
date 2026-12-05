@@ -92,6 +92,34 @@ The frontend is now running at **http://localhost:3000**.
 
 ---
 
+## Deploy (Render + Vercel)
+
+The Render web service is defined in [`render.yaml`](./render.yaml). Deploy the Django API on Render and the Next.js app on Vercel:
+
+### 1. Deploy the backend on Render
+
+1. Push this repository to GitHub and create a PostgreSQL database in Render.
+2. Create a Render Blueprint from the repository. It will create the `jodchha-api` web service from `render.yaml`.
+3. When prompted for the Blueprint's unsynced environment variables, provide:
+   - `DATABASE_URL` to the database's **internal** connection URL from Render.
+   - `CORS_ALLOWED_ORIGINS` to the Vercel production origin, for example `https://your-project.vercel.app` (include your custom domain too, if applicable).
+   - `CSRF_TRUSTED_ORIGINS` to the same full `https://...` origins.
+4. Deploy the service. Its start command runs migrations before starting Gunicorn. Render provides `RENDER_EXTERNAL_HOSTNAME`; Django uses it for `ALLOWED_HOSTS` by default.
+
+Render's PostgreSQL plan and retention vary; choose a plan appropriate for your data and backups.
+
+### 2. Deploy the frontend on Vercel
+
+1. Import the same GitHub repository into Vercel and set **Root Directory** to `frontend`.
+2. Add these environment variables for Production (and Preview if you want preview deployments to use the API):
+   - `NEXT_PUBLIC_API_URL`: `https://<your-render-service>.onrender.com/api` (no trailing slash).
+   - `NEXT_PUBLIC_SITE_URL`: your Vercel production URL or custom domain, including `https://`.
+3. Deploy or redeploy after setting the variables; `NEXT_PUBLIC_API_URL` is used during the Next.js build and configures both API requests and short-link rewrites.
+
+After deployment, visit the Vercel site and test browsing, admin login, and a short-link redirect. For a custom domain, add its origin to both Render CORS/CSRF variables and configure the domain in Vercel.
+
+---
+
 ## Quick Start (Docker)
 
 ```bash
@@ -128,6 +156,7 @@ To stop: `docker compose down` (add `-v` to also remove the database volume).
 | `DB_PASSWORD`          | ✅       | —                                               | PostgreSQL password            |
 | `DB_HOST`              | —        | `localhost`                                     | Database host                  |
 | `DB_PORT`              | —        | `5432`                                          | Database port                  |
+| `DATABASE_URL`         | —        | —                                               | Hosted PostgreSQL URL; overrides the `DB_*` settings |
 | `ALLOWED_HOSTS`        | —        | `localhost,127.0.0.1,[::1]`                     | Comma-separated allowed hosts  |
 | `CORS_ALLOWED_ORIGINS` | —        | `http://localhost:3000,http://127.0.0.1:3000`   | Frontend origins               |
 | `CSRF_TRUSTED_ORIGINS` | —        | `http://localhost:3000,http://127.0.0.1:3000`   | CSRF trusted origins           |
