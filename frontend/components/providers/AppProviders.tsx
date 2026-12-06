@@ -11,7 +11,7 @@ export default function AppProviders({ children }: AppProvidersProps) {
     <>
       {children}
       <Toaster
-        position="top-right"
+        position="top-center"
         richColors
         closeButton
         toastOptions={{
